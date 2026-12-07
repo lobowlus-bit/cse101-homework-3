@@ -11,20 +11,44 @@
 // ---------------------------------------------------------------------------
 
 void enqueue(Queue& q, int value) {
-    (void)q; (void)value;  // TODO
+    //check if the queue is full
+    if (q.count == (int)q.data.size()) {
+        int newSize;
+
+        if (q.data.size() == 0) newSize = 8;
+        else {
+            newSize = q.data.size() * 2;
+        }
+
+        //make the new array
+        std::vector<int> newQueue(newSize);
+
+        for (int i = 0; i < (int)q.data.size(); i++) {
+            newQueue[i] = q.data[(q.front + i) % q.data.size()]; //walk around the circle and copy everything
+        }
+
+        q.data = newQueue; q.front = 0; // start front again from zero
+    }
+
+
+    int back = (q.front + q.count) % q.data.size(); //find the correct spot on the circle
+    q.data[back] = value;
+    q.count++;
 }
 
 int dequeue(Queue& q) {
-    (void)q;  // TODO
-    return 0;
+    int v = q.data[q.front];
+    q.front = (q.front + 1) % q.data.size();
+    q.count--;
+    return v;
 }
 
 bool isEmpty(const Queue& q) {
-    (void)q;  // TODO
+    if (q.count <= 0) return true;
     return false;
 }
 
 void clearQueue(Queue& q) {
-    (void)q;  // TODO
+    q.front = q.count = 0;
 }
 

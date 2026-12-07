@@ -55,29 +55,58 @@ static std::string answerQuery(const Graph& g, const std::vector<std::string>& w
 // file cannot be opened. Each line is a movie title followed by the names of
 // its actors, separated by spaces (Section 8.1).
 static bool loadData(Graph& g, const std::string& path) {
-    // TODO: open the file; for each line, read the title and the actor names,
-    // turn each name into an id with addActor, then call addMovie
-    (void)g; (void)path;
-    return false;
+    std::ifstream file(path);
+    if (!file.is_open()) return false;
+
+    std::string line;
+    while (std::getline(file, line)) {
+        std::istringstream in(line);
+        std::string title;
+        if (!(in >> title)) continue;
+
+        std::vector<int> cast;
+        std::string name;
+        while (in >> name) {
+            cast.push_back(addActor(g, name));
+        }
+        addMovie(g, title, cast);
+    }
+    return true;
 }
 
 int main(int argc, char* argv[]) {
-    // TODO: check the command line (Section 9)
-    (void)argc; (void)argv;
+    if (argc != 3) {
+        std::cerr << "Usage: ./sixdegrees <input_file> <output_file>" << std::endl;
+        return 1;
+    }
 
     Graph g;
     if (!loadData(g, "cleaned_movielist.txt")) {
-        // TODO: print the error message and exit (Section 9)
+        std::cerr << "Error: cannot open cleaned_movielist.txt" << std::endl;
+        return 1;
     }
 
-    // TODO: open the input file argv[1] and the output file argv[2]
+    std::ifstream inFile(argv[1]);
+    if (!inFile.is_open()) {
+        std::cerr << "Error: cannot open " << argv[1] << std::endl;
+        return 1;
+    }
+    std::ofstream outFile(argv[2]);
+    if (!outFile.is_open()) {
+        std::cerr << "Error: cannot open " << argv[2] << std::endl;
+        return 1;
+    }
 
-    // TODO: for each line of the input file:
-    //   - split it into words, in order
-    //   - skip the line if it has no words
-    //   - write answerQuery(g, words) and a newline to the output file
-    std::vector<std::string> words;
-    if (!words.empty()) answerQuery(g, words);
+    std::string line;
+    while (std::getline(inFile, line)) {
+        std::istringstream in(line);
+        std::vector<std::string> words;
+        std::string word;
+        while (in >> word) {
+            words.push_back(word);
+        }
+        if (!words.empty()) outFile << answerQuery(g, words) << "\n";
+    }
 
     return 0;
 }
